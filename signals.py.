@@ -1,0 +1,38 @@
+
+import pandas as pd
+from strategy import generate_signal
+
+
+def scan_pairs(filename="candles.csv"):
+    try:
+        data = pd.read_csv(filename)
+
+        required = {
+            "pair", "timestamp",
+            "open", "high", "low", "close"
+        }
+
+        if not required.issubset(data.columns):
+            print("Invalid candle data format.")
+            return
+
+        for pair, candles in data.groupby("pair"):
+            candles = candles.sort_values("timestamp")
+
+            if len(candles) < 50:
+                print(pair, "WAIT - Not enough candles")
+                continue
+
+            signal = generate_signal(candles)
+
+            print(f"{pair}: {signal}")
+
+    except FileNotFoundError:
+        print("Market data file not found.")
+
+    except Exception as error:
+        print("Scanning error:", error)
+
+
+if __name__ == "__main__":
+    scan_pairs()
